@@ -153,7 +153,7 @@ def test_view_shared_runs_and_failures(cfg):
         def test_runs(self, project, folder):
             if folder == "broken":
                 raise SourceError("qTest: HTTP 500", 500)
-            return [{"project": project, "id": i, "pid": f"TR-{i}", "status": st, "defects": ["ZZ-1"] if i == 1 else [],
+            return [{"project": project, "id": i, "pid": f"TR-{i}", "name": "t", "status": st, "defects": ["ZZ-1"] if i == 1 else [],
                      "executed_at": "2026-12-01T10:00:00+0000"} for i, st in enumerate(["Passed", "Failed", "Odd"])]
 
     class J:
@@ -171,6 +171,8 @@ def test_view_shared_runs_and_failures(cfg):
     assert v["defects"][0]["teams"] == ["Alpha"] and v["defects"][0]["runs"] == ["TR-1"]
     assert any("Odd" in w for w in v["warnings"])
     assert dash.view(team="Beta")["defects"] == []
+    assert [(r["pid"], r["phases"]) for r in dash.runs()] == [(f"TR-{i}", ["ST", "IT"]) for i in range(3)]
+    assert dash.runs(team="Beta") == []
 
 
 def test_demo_app(cfg):
@@ -183,10 +185,22 @@ def test_demo_app(cfg):
     assert client.get("/").status_code == 200
 
 
-def test_streamlit_app_renders_and_filters():
+def test_streamlit_views_and_filters():
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=30).run()
-    assert not at.exception and len(at.metric) == 5
+    assert not at.exception and at.title[0].value == "Overview" and len(at.metric) == 5
     before = at.metric[0].delta
     at.selectbox(key="team").select("Payments").run()
     assert not at.exception and at.metric[0].delta != before
+
+    at.radio(key="view").set_value("qTest execution").run()     # the team filter carries over
+    assert not at.exception and at.title[0].value == "qTest execution"
+    runs = at.dataframe[0].value
+    assert set(runs["Team"]) == {"Payments"} and len(runs) == int(at.metric[0].value)
+    at.pills(key="run_status").set_value(["failed"]).run()
+    assert set(at.dataframe[0].value["Status"]) == {"Failed"}
+
+    at.radio(key="view").set_value("Jira defects").run()
+    assert not at.exception and len(at.dataframe[0].value) == int(at.metric[0].value)
+    at.text_input(key="defect_search").set_value("no such defect").run()
+    assert not at.exception and at.dataframe[0].value.empty

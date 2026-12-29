@@ -12,6 +12,8 @@ Or the Streamlit version, which shows the same data:
 
     .venv/bin/streamlit run streamlit_app.py    # http://localhost:8501
 
+Its sidebar switches between Overview, qTest execution (every test run) and Jira defects, and holds the team and phase filters.
+
 Both start in demo mode with sample data.
 
 ## Connect your data

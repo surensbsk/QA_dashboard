@@ -222,6 +222,22 @@ class Dashboard:
                         "executed": done if day <= today else None})
         return out
 
+    def runs(self, team="", phase=""):
+        """Individual qTest runs for the filters; a run shared by several plan rows is listed once."""
+        out = {}
+        for row in self.snapshot["plan"] if self.snapshot else []:
+            if (team and row["team"] != team) or (phase and row["phase"] != phase):
+                continue
+            for run in row["runs"]:
+                item = out.setdefault((run["project"], run["id"]), {
+                    **{k: run[k] for k in ("pid", "name", "status", "bucket", "defects")}, "teams": [], "phases": [],
+                    "executed_on": datetime.fromisoformat(run["executed_at"]).astimezone(self.tz).date()
+                    if run["executed_at"] else None})
+                for key, value in (("teams", row["team"]), ("phases", row["phase"])):
+                    if value not in item[key]:
+                        item[key].append(value)
+        return list(out.values())
+
     def view(self, team="", phase=""):
         base = {"mode": self.cfg["mode"], "refreshing": self.refreshing, "error": self.error, "ready": False}
         snap = self.snapshot
