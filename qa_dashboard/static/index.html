@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>QA dashboard</h1>
+  <span id="demo" class="tag" hidden>Sample data</span>
+  <span id="updated" class="muted" role="status"></span>
+  <button id="refresh">Refresh</button>
+</header>
+<main>
+  <div class="filters">
+    <label>Team <select id="team"><option value="">All teams</option></select></label>
+    <label>Phase <select id="phase"><option value="">All phases</option></select></label>
+  </div>
+  <div id="error" class="notice error" role="alert" hidden></div>
+  <details id="warnings" class="notice" hidden><summary></summary><ul></ul></details>
+  <p id="loading" class="muted">Loading data from SharePoint, qTest and Jira…</p>
+  <div id="content" hidden>
+    <section id="kpis" class="kpis" aria-label="Summary"></section>
+    <div class="two">
+      <section class="card"><h2>Planned and executed tests</h2>
+        <p class="muted">Cumulative. Each test run is counted on the date of its latest result.</p>
+        <div id="burnup"></div></section>
+      <section class="card"><h2>Open defects by team</h2>
+        <p class="muted" id="defnote"></p>
+        <div id="defchart"></div></section>
+    </div>
+    <section class="card"><h2>Execution by team</h2>
+      <p class="muted">Executed means passed or failed. Due is what the plan expected by the end of yesterday.</p>
+      <div id="teamlegend"></div><div class="scroll"><table id="teams"></table></div></section>
+    <section class="card"><h2>Execution plan</h2><div class="scroll"><table id="plan"></table></div></section>
+    <section class="card"><div class="row"><h2>Defects</h2>
+      <label><input type="checkbox" id="onlyopen" checked> Open only</label>
+      <label><input type="checkbox" id="onlylinked"> Linked to a test run</label>
+      <span id="defcount" class="muted"></span></div>
+      <div class="scroll"><table id="defects"></table></div></section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

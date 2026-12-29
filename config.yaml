@@ -1,0 +1,62 @@
+# mode: demo  -> generated sample data, no credentials needed
+# mode: live  -> SharePoint + qTest + Jira, credentials from .env
+mode: demo
+
+refresh_minutes: 15          # data older than this is refreshed on the next page load
+timezone: ""                 # e.g. America/New_York; empty = this machine's timezone
+
+workbook:
+  # SharePoint link to the Excel file ("Copy link"), or a local path (e.g. OneDrive-synced copy)
+  source: ""
+  plan_sheet: Execution Plan
+  teams_sheet: Team Mapping
+  # If the team mapping lives in a different file, put its link/path here
+  teams_source: ""
+
+  # Your Excel headers go here. Matching ignores case, spaces and punctuation; first match wins.
+  plan_columns:
+    team:         [Team, Agile Team, Scrum Team, Squad]
+    phase:        [Phase, Test Phase, Cycle, Test Cycle, Sprint, Release]
+    qtest_folder: [qTest Folder, qTest Path, qTest Link, Test Folder]
+    planned:      [Planned Tests, Planned, Planned Count, Total Tests, Test Count]
+    start:        [Start Date, Planned Start, Start]
+    end:          [End Date, Planned End, End, Finish Date]
+    owner:        [Owner, QA Lead, QA Owner, Tester]
+  teams_columns:
+    team:            [Team, Agile Team, Scrum Team, Squad]
+    jira_project:    [Jira Project, Jira Key, Project Key, Jira Project Key]
+    jira_team_field: [Jira Team Field, Team Field]
+    jira_team:       [Jira Team, Jira Team Value, Component, Jira Component]
+    jira_jql:        [Jira JQL, JQL, Jira Filter]
+    qtest_project:   [qTest Project ID, qTest Project]
+    qtest_folder:    [qTest Folder, qTest Path, qTest Link]
+    lead:            [QA Lead, Lead, Owner]
+
+qtest:
+  default_project_id: ""     # used when a team has no qTest Project ID
+  # qTest status name -> dashboard bucket. Anything unlisted counts as "incomplete" and raises a warning.
+  statuses:
+    passed:     [Passed, Pass]
+    failed:     [Failed, Fail]
+    blocked:    [Blocked]
+    incomplete: [Incomplete, In Progress]
+    not_run:    [Unexecuted, Not Run, No Run]
+
+jira:
+  issue_types: [Bug, Defect]
+  # Default field that tells teams in a shared project apart: component, labels, Team[Team], cf[10001]...
+  # A team can override it with the "Jira Team Field" column.
+  team_field: component
+  # Appended to every team query, e.g. created >= "2026-10-01" or fixVersion = "R1"
+  extra_jql: ""
+  # Highest first; Jira priority names -> level
+  priorities:
+    critical: [Blocker, Highest, Critical, P1]
+    high:     [High, Major, P2]
+    medium:   [Medium, P3]
+    low:      [Low, Lowest, Minor, Trivial, P4, P5]
+
+# Executed / planned-to-date. Below at_risk -> "At risk"; below behind -> "Behind".
+thresholds:
+  at_risk: 0.95
+  behind: 0.80

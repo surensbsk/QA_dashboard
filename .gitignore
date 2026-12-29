@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.xlsx
+!QA_Dashboard_Template.xlsx
+.DS_Store

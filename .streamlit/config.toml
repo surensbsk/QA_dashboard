@@ -1,0 +1,20 @@
+[server]
+address = "localhost"
+[browser]
+gatherUsageStats = false
+[client]
+toolbarMode = "minimal"
+[theme]
+baseRadius = "10px"
+[theme.light]
+primaryColor = "#257de0"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#191919"
+borderColor = "#e2e5ea"
+[theme.dark]
+primaryColor = "#338ced"
+backgroundColor = "#101214"
+secondaryBackgroundColor = "#191c1f"
+textColor = "#efefef"
+borderColor = "#2c3136"
